@@ -1,0 +1,146 @@
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="announcement">
+  Un écrin pour chaque histoire <span>·</span> Livraison offerte dès
+  {{ cart.freeShippingThresholdCents() / 100 | currency: 'EUR' : 'symbol' : '1.0-2' : 'fr' }}
+</div>
+<header>
+  <div class="header-main container">
+    <button
+      class="icon-button mobile-menu"
+      (click)="menuOpen.set(!menuOpen())"
+      aria-label="Ouvrir le menu"
+      [attr.aria-expanded]="menuOpen()"
+    >
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M3 7h18M3 12h18M3 17h18" />
+      </svg>
+    </button>
+    <a routerLink="/" class="brand" aria-label="AuraFarm, accueil">Aura<span>Farm</span></a>
+    <nav class="desktop-nav" aria-label="Navigation principale">
+      <a routerLink="/catalogue" routerLinkActive="active">Tous les bijoux</a
+      ><a routerLink="/catalogue" [queryParams]="{ category: 'bagues' }">Bagues</a
+      ><a routerLink="/catalogue" [queryParams]="{ category: 'colliers' }">Colliers</a
+      ><a routerLink="/catalogue" [queryParams]="{ category: 'bracelets' }">Bracelets</a
+      ><a routerLink="/catalogue" [queryParams]="{ category: 'boucles-oreilles' }"
+        >Boucles d’oreilles</a
+      >
+    </nav>
+    <div class="header-actions">
+      <a
+        class="icon-button"
+        routerLink="/catalogue"
+        fragment="search"
+        aria-label="Rechercher un bijou"
+        ><svg class="icon" viewBox="0 0 24 24">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 5 5" /></svg></a
+      ><a
+        class="icon-button account-link"
+        [routerLink]="auth.user() ? '/compte' : '/connexion'"
+        aria-label="Mon compte"
+        ><svg class="icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="7.5" r="3.5" />
+          <path d="M5 21v-3a7 7 0 0 1 14 0v3" /></svg></a
+      ><a
+        class="icon-button bag-link"
+        routerLink="/panier"
+        [attr.aria-label]="'Panier, ' + cart.count() + ' article(s)'"
+        ><svg class="icon" viewBox="0 0 24 24">
+          <path d="M5 7h14l1 15H4L5 7Z" />
+          <path d="M8 8V5a4 4 0 0 1 8 0v3" />
+        </svg>
+        @if (cart.count()) {
+          <span class="bag-count">{{ cart.count() }}</span>
+        }
+      </a>
+    </div>
+  </div>
+  @if (menuOpen()) {
+    <nav class="mobile-nav container" aria-label="Navigation mobile">
+      <a routerLink="/catalogue" (click)="menuOpen.set(false)">Tous les bijoux</a>
+      @for (category of categories; track category.slug) {
+        <a
+          routerLink="/catalogue"
+          [queryParams]="{ category: category.slug }"
+          (click)="menuOpen.set(false)"
+          >{{ category.name }}</a
+        >
+      }
+      <a routerLink="/compte" (click)="menuOpen.set(false)">Mon compte</a>
+    </nav>
+  }
+</header>
+<main id="contenu" tabindex="-1"><router-outlet /></main>
+<section class="reassurance" aria-label="Nos engagements">
+  <div class="container reassurance-grid">
+    <div>
+      <span>◇</span>
+      <p>Des matières choisies<small>Des pièces pensées pour durer</small></p>
+    </div>
+    <div>
+      <span>✧</span>
+      <p>Le sens du détail<small>Chaque bijou dans son écrin</small></p>
+    </div>
+    <div>
+      <span>↗</span>
+      <p>
+        Livraison en France<small
+          >Offerte dès
+          {{
+            cart.freeShippingThresholdCents() / 100 | currency: 'EUR' : 'symbol' : '1.0-2' : 'fr'
+          }}</small
+        >
+      </p>
+    </div>
+    <div>
+      <svg class="icon" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      </svg>
+      <p>Paiement sécurisé<small>Votre paiement hébergé par Stripe</small></p>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a routerLink="/" class="brand">Aura<span>Farm</span></a>
+      <p>Les petits détails.<br />Les grandes histoires.</p>
+      <span class="eyebrow">DES BIJOUX, À VOTRE IMAGE.</span>
+    </div>
+    <div>
+      <h2>La collection</h2>
+      <a routerLink="/catalogue">Tous les bijoux</a
+      ><a routerLink="/catalogue" [queryParams]="{ category: 'bagues' }">Bagues</a
+      ><a routerLink="/catalogue" [queryParams]="{ category: 'colliers' }">Colliers</a
+      ><a routerLink="/catalogue" [queryParams]="{ category: 'bracelets' }">Bracelets</a
+      ><a routerLink="/catalogue" [queryParams]="{ category: 'boucles-oreilles' }"
+        >Boucles d’oreilles</a
+      >
+    </div>
+    <div>
+      <h2>À vos côtés</h2>
+      <a routerLink="/compte">Mon compte</a
+      ><a routerLink="/compte" [queryParams]="{ onglet: 'commandes' }">Suivre ma commande</a
+      ><a routerLink="/informations">Livraison & entretien</a>
+    </div>
+    <div>
+      <h2>La maison AuraFarm</h2>
+      <p>Une boutique de démonstration.<br />Une attention bien réelle au détail.</p>
+      <a routerLink="/informations">À propos du projet</a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin">Administration</a>
+      }
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {{ year }} AuraFarm · Projet de démonstration</span><span>FRANCE / EUR (€)</span
+    ><span>STRIPE TEST <span class="payment-icons">VISA &nbsp; Mastercard</span></span>
+  </div>
+</footer>
+@if (cart.notice()) {
+  <div class="toast" role="status">
+    {{ cart.notice() }}
+    <button aria-label="Fermer la notification" (click)="cart.notice.set('')">x</button>
+  </div>
+}

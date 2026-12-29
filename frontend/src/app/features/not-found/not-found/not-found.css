@@ -1,0 +1,17 @@
+.information-content {
+  max-width: 760px;
+  margin: auto;
+}
+
+.page-title {
+  margin-top: 25px;
+}
+
+.information-subtitle {
+  font-size: 30px;
+  margin-top: 40px;
+}
+
+.spaced-content {
+  margin-top: 20px;
+}

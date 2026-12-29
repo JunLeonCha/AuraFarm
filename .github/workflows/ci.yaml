@@ -1,0 +1,60 @@
+name: Application checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: aura
+          POSTGRES_PASSWORD: aura_ci_only
+          POSTGRES_DB: aura_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aura -d aura_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      CI: "true"
+      NODE_ENV: test
+      DATABASE_URL: postgresql://aura:aura_ci_only@127.0.0.1:5432/aura_test?schema=public
+      JWT_ACCESS_SECRET: ci_only_generated_fixture_secret_minimum_32_characters
+      WEB_ORIGIN: http://localhost:4200
+      PUBLIC_APP_URL: http://localhost:4200
+      STRIPE_SECRET_KEY: ""
+      STRIPE_WEBHOOK_SECRET: whsec_ci_fixture_only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run setup
+      - run: npm run verify
+      - run: npm run test:integration
+      - run: npm run db:seed
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failures
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

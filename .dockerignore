@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.angular
+**/coverage
+.git
+.env
+.env.*
+!.env.example
+.local
+.cache
+test-results
+playwright-report
+docs/screenshots
+*.log

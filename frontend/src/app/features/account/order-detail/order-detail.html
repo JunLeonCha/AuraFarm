@@ -1,0 +1,114 @@
+<div class="container page">
+  <nav class="breadcrumbs">
+    <a [routerLink]="admin ? '/admin/commandes' : '/compte'">{{
+      admin ? 'Commandes' : 'Mon compte'
+    }}</a
+    ><span>/</span><span>{{ order()?.orderNumber ?? 'Détail' }}</span>
+  </nav>
+  @if (error()) {
+    <div class="error" role="alert">{{ error() }}</div>
+  }
+  @if (loading()) {
+    <div class="loading" role="status">Chargement de la commande…</div>
+  } @else if (order()) {
+    <div class="page-heading">
+      <span class="eyebrow">{{ admin ? 'ADMINISTRATION' : 'VOTRE HISTOIRE AURAFARM' }}</span>
+      <h1 class="order-title">Commande {{ order()!.orderNumber }}</h1>
+      <p class="small muted">
+        Passée le {{ order()!.createdAt | date: 'dd MMMM yyyy à HH:mm' : '' : 'fr' }}
+      </p>
+      <span class="status">{{ statusLabel(order()!.status) }}</span>
+    </div>
+    <div class="split">
+      <section>
+        <h2 class="section-title">Votre sélection</h2>
+        <ul class="order-lines">
+          @for (item of order()!.items; track item.id) {
+            <li>
+              <div>
+                <h3 class="order-item-title">{{ item.productNameSnapshot }}</h3>
+                <span class="small muted"
+                  >{{ item.skuSnapshot }} · Quantité {{ item.quantity }}</span
+                >
+                <p class="small muted">
+                  Prix unitaire :
+                  {{ item.unitPriceCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr' }}
+                </p>
+              </div>
+              <strong class="small">{{
+                item.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr'
+              }}</strong>
+            </li>
+          }
+        </ul>
+        @if (order()!.status === 'PENDING_PAYMENT') {
+          <p class="notice">
+            La commande est en attente. Seule une confirmation de paiement vérifiée par le serveur
+            peut la rendre payée.
+          </p>
+        }
+        @if (admin && nextStatus()) {
+          <div class="card">
+            <h3>Traitement de la commande</h3>
+            <p class="small muted">
+              La prochaine étape est horodatée dans l’historique de la commande.
+            </p>
+            <button class="button" (click)="advance()" [disabled]="busy()">
+              Passer à « {{ statusLabel(nextStatus()) }} »
+            </button>
+          </div>
+        }
+        @if (order()!.statusHistory?.length) {
+          <h3 class="subsection">Historique</h3>
+          @for (event of order()!.statusHistory; track $index) {
+            <p class="small muted">
+              {{ event.changedAt | date: 'dd/MM/yyyy HH:mm' }} · {{ statusLabel(event.toStatus) }}
+            </p>
+          }
+        }
+      </section>
+      <aside>
+        <div class="summary">
+          <h2>Récapitulatif</h2>
+          <div class="summary-row">
+            <span>Sous-total TTC</span
+            ><span>{{
+              order()!.subtotalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr'
+            }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Livraison</span
+            ><span>{{
+              order()!.shippingCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr'
+            }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Dont TVA</span
+            ><span>{{
+              order()!.taxCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr'
+            }}</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Total TTC</span
+            ><strong>{{
+              order()!.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr'
+            }}</strong>
+          </div>
+        </div>
+        <div class="card spaced-content">
+          <h3>Adresse de livraison</h3>
+          <p class="small">
+            {{ order()!.addressSnapshot.firstName }} {{ order()!.addressSnapshot.lastName }}<br />{{
+              order()!.addressSnapshot.line1
+            }}
+            {{ order()!.addressSnapshot.line2 }}<br />{{ order()!.addressSnapshot.postalCode }}
+            {{ order()!.addressSnapshot.city }}<br />France
+          </p>
+          <p class="small muted">Adresse enregistrée lors de la commande.</p>
+        </div>
+      </aside>
+    </div>
+  } @else {
+    <div class="empty"><h2>Cette commande est introuvable.</h2></div>
+  }
+</div>

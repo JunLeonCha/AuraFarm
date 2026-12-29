@@ -1,0 +1,159 @@
+<div class="container page">
+  <div class="page-heading">
+    <span class="eyebrow">VOTRE ESPACE AURAFARM</span>
+    <h1>Bonjour {{ auth.user()?.firstName }}.</h1>
+    <p class="small muted">Vos sélections, vos commandes, vos belles histoires.</p>
+    <div class="stack">
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin" class="button secondary">Administration ↗</a>
+      }
+      <button class="link" (click)="logout()">Se déconnecter</button>
+    </div>
+  </div>
+  <nav class="tabs">
+    <a routerLink="/compte" [class.active]="tab() === 'commandes'">Mes commandes</a
+    ><a
+      routerLink="/compte"
+      [queryParams]="{ onglet: 'adresses' }"
+      [class.active]="tab() === 'adresses'"
+      >Mes adresses</a
+    ><a
+      routerLink="/compte"
+      [queryParams]="{ onglet: 'profil' }"
+      [class.active]="tab() === 'profil'"
+      >Mon profil</a
+    >
+  </nav>
+  @if (error()) {
+    <div class="error" role="alert">{{ error() }}</div>
+  }
+  @if (message()) {
+    <div class="notice" role="status">{{ message() }}</div>
+  }
+  @if (loading()) {
+    <div class="loading" role="status">Chargement de votre espace…</div>
+  } @else if (tab() === 'profil') {
+    <div class="card profile-panel">
+      <h2 class="section-title">Vos informations</h2>
+      <p>{{ auth.user()?.firstName }} {{ auth.user()?.lastName }}<br />{{ auth.user()?.email }}</p>
+      <p class="small muted">
+        Vos informations de compte restent confidentielles. Vous pouvez gérer vos adresses depuis
+        l’onglet dédié.
+      </p>
+    </div>
+  } @else if (tab() === 'adresses') {
+    <div class="split">
+      <section>
+        @for (address of addresses(); track address.id) {
+          <article class="card">
+            <h3>{{ address.firstName }} {{ address.lastName }}</h3>
+            <p class="small">
+              {{ address.line1 }} {{ address.line2 }}<br />{{ address.postalCode }} {{ address.city
+              }}<br />France
+            </p>
+            @if (address.isDefault) {
+              <p class="eyebrow">ADRESSE PAR DÉFAUT</p>
+            }
+            <button class="link" (click)="edit(address)">Modifier</button>
+          </article>
+        } @empty {
+          <p class="muted">Aucune adresse enregistrée.</p>
+        }
+      </section>
+      <form class="card" [formGroup]="form" (ngSubmit)="saveAddress()">
+        <h3>{{ editingId ? 'Modifier votre adresse' : 'Ajouter une adresse' }}</h3>
+        <div class="field-row">
+          <div class="field">
+            <label for="firstName">Prénom</label
+            ><input id="firstName" formControlName="firstName" autocomplete="given-name" />
+          </div>
+          <div class="field">
+            <label for="lastName">Nom</label
+            ><input id="lastName" formControlName="lastName" autocomplete="family-name" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="line1">Adresse</label
+          ><input id="line1" formControlName="line1" autocomplete="address-line1" />
+        </div>
+        <div class="field">
+          <label for="line2">Complément (facultatif)</label
+          ><input id="line2" formControlName="line2" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="postalCode">Code postal</label
+            ><input
+              id="postalCode"
+              formControlName="postalCode"
+              autocomplete="postal-code"
+              inputmode="numeric"
+            />
+          </div>
+          <div class="field">
+            <label for="city">Ville</label
+            ><input id="city" formControlName="city" autocomplete="address-level2" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="phone">Téléphone (facultatif)</label
+          ><input id="phone" formControlName="phone" autocomplete="tel" />
+        </div>
+        <label class="stack default-address"
+          ><input type="checkbox" formControlName="isDefault" /> Adresse par défaut</label
+        >
+        @if (submitted() && form.invalid) {
+          <p class="field-error" role="alert">
+            Complétez les champs requis et un code postal à 5 chiffres.
+          </p>
+        }
+        <button class="button wide" [disabled]="busy()">Enregistrer</button>
+        @if (editingId) {
+          <button class="link cancel-action" type="button" (click)="cancelEdit()">Annuler</button>
+        }
+      </form>
+    </div>
+  } @else {
+    <h2 class="section-title">Mes commandes</h2>
+    @if (!orders().length) {
+      <div class="empty">
+        <h3>Votre première histoire reste à écrire.</h3>
+        <p>Retrouvez ici vos commandes et leur suivi.</p>
+        <a routerLink="/catalogue" class="button">Découvrir la collection</a>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Commande</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of orders(); track order.id) {
+              <tr>
+                <td>{{ order.orderNumber }}</td>
+                <td>{{ order.createdAt | date: 'dd MMM yyyy' : '' : 'fr' }}</td>
+                <td>
+                  <span class="status">{{ statusLabel(order.status) }}</span>
+                </td>
+                <td>
+                  {{ order.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr' }}
+                </td>
+                <td>
+                  <a class="link" [routerLink]="['/compte/commandes', order.id]"
+                    >Voir le détail ↗</a
+                  >
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

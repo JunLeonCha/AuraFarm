@@ -1,0 +1,103 @@
+<div class="container page">
+  <nav class="breadcrumbs">
+    <a routerLink="/">Accueil</a><span>/</span><span>La collection</span>
+  </nav>
+  <div class="catalog-heading">
+    <span class="eyebrow">LA COLLECTION AURAFARM</span>
+    <h1>Votre éclat singulier.</h1>
+    <p>
+      À porter seuls ou à associer. Des bijoux aux lignes justes,<br />pour les jours ordinaires et
+      les moments précieux.
+    </p>
+    <nav class="category-pills" aria-label="Catégories de bijoux">
+      <a routerLink="/catalogue" [class.selected]="!filters.category">Tous les bijoux</a>
+      @for (category of categories(); track category.id) {
+        <a
+          routerLink="/catalogue"
+          [queryParams]="{ category: category.slug }"
+          [class.selected]="filters.category === category.slug"
+          >{{ category.name }}</a
+        >
+      }
+    </nav>
+  </div>
+  <form class="filters" (ngSubmit)="apply()">
+    <div class="search-field">
+      <label for="search">Rechercher un bijou</label
+      ><input
+        id="search"
+        name="search"
+        [(ngModel)]="filters.q"
+        placeholder="Une bague, un collier…"
+        type="search"
+      />
+    </div>
+    <div>
+      <label for="material">Matière</label
+      ><select id="material" name="material" [(ngModel)]="filters.material">
+        <option value="">Toutes les matières</option>
+        <option value="Or">Or</option>
+        <option value="Argent">Argent</option>
+        <option value="Plaqué or">Plaqué or</option>
+      </select>
+    </div>
+    <div>
+      <label for="min">Prix min. (€)</label
+      ><input id="min" name="min" type="number" min="0" [(ngModel)]="filters.minPrice" />
+    </div>
+    <div>
+      <label for="max">Prix max. (€)</label
+      ><input id="max" name="max" type="number" min="0" [(ngModel)]="filters.maxPrice" />
+    </div>
+    <div>
+      <label for="sort">Trier par</label
+      ><select id="sort" name="sort" [(ngModel)]="filters.sort">
+        <option value="recent">Nouveautés</option>
+        <option value="price-asc">Prix croissant</option>
+        <option value="price-desc">Prix décroissant</option>
+      </select>
+    </div>
+    <button class="button" type="submit">Rechercher</button>
+  </form>
+  <div class="results-bar">
+    <span aria-live="polite">{{ page().total }} bijou{{ page().total > 1 ? 'x' : '' }}</span
+    ><button class="link" (click)="reset()">Effacer les filtres</button>
+  </div>
+  @if (loading()) {
+    <div class="loading" role="status">Chargement de la collection…</div>
+  } @else if (error()) {
+    <div class="error" role="alert">
+      {{ error() }} <button class="link" (click)="load()">Réessayer</button>
+    </div>
+  } @else if (!page().items.length) {
+    <div class="empty">
+      <h2>Aucun bijou pour cette recherche.</h2>
+      <p>Essayez une autre matière ou un autre budget.</p>
+      <button class="button secondary" (click)="reset()">Voir tous les bijoux</button>
+    </div>
+  } @else {
+    <div class="product-grid">
+      @for (product of page().items; track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+    @if (page().totalPages > 1) {
+      <nav class="pagination" aria-label="Pagination du catalogue">
+        <button
+          (click)="goPage(page().page - 1)"
+          [disabled]="page().page <= 1"
+          aria-label="Page précédente"
+        >
+          ←</button
+        ><span>Page {{ page().page }} sur {{ page().totalPages }}</span
+        ><button
+          (click)="goPage(page().page + 1)"
+          [disabled]="page().page >= page().totalPages"
+          aria-label="Page suivante"
+        >
+          →
+        </button>
+      </nav>
+    }
+  }
+</div>

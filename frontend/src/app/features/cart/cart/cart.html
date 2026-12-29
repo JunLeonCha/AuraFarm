@@ -1,0 +1,122 @@
+<div class="container page">
+  <nav class="breadcrumbs"><a routerLink="/">Accueil</a><span>/</span><span>Mon panier</span></nav>
+  <div class="page-heading">
+    <span class="eyebrow">VOS PETITS COUPS DE CŒUR</span>
+    <h1>Le début d’une histoire.</h1>
+    <p class="muted small">Votre sélection, à garder tout près de vous.</p>
+  </div>
+  @if (error()) {
+    <div class="error" role="alert">{{ error() }}</div>
+  }
+  @if (!cart.items().length) {
+    <div class="empty">
+      <h2>Votre écrin attend ses premiers bijoux.</h2>
+      <p>Un détail, un éclat, une pièce qui vous ressemble.</p>
+      <a routerLink="/catalogue" class="button">Découvrir la collection <span>↗</span></a>
+    </div>
+  } @else {
+    <div class="split">
+      <section>
+        <div class="cart-top">
+          <span class="eyebrow">{{ cart.count() }} ARTICLE(S)</span
+          ><button class="link" (click)="clear()" [disabled]="busy()">Vider le panier</button>
+        </div>
+        @for (line of cart.items(); track line.id) {
+          <article class="cart-line">
+            <a [routerLink]="['/bijoux', line.variant.product.slug]"
+              ><img
+                [src]="line.variant.product.images[0]?.url || '/images/product-1.svg'"
+                [alt]="line.variant.product.name"
+                width="110"
+                height="140"
+            /></a>
+            <div>
+              <a [routerLink]="['/bijoux', line.variant.product.slug]"
+                ><h2>{{ line.variant.product.name }}</h2></a
+              >
+              <p>
+                {{ line.variant.size || 'Taille unique' }} ·
+                {{ line.variant.finish || line.variant.sku }}
+              </p>
+              <div class="quantity">
+                <button
+                  (click)="update(line, line.quantity - 1)"
+                  [disabled]="busy()"
+                  [attr.aria-label]="'Diminuer la quantité de ' + line.variant.product.name"
+                >
+                  −</button
+                ><span>{{ line.quantity }}</span
+                ><button
+                  (click)="update(line, line.quantity + 1)"
+                  [disabled]="
+                    busy() ||
+                    line.quantity >= line.variant.availableStock ||
+                    line.quantity >= cart.maxLineQuantity()
+                  "
+                  [attr.aria-label]="'Augmenter la quantité de ' + line.variant.product.name"
+                >
+                  +
+                </button>
+              </div>
+              <button class="link remove" (click)="remove(line)" [disabled]="busy()">
+                Retirer
+              </button>
+            </div>
+            <div class="line-total">
+              {{
+                (line.variant.priceCents * line.quantity) / 100
+                  | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr'
+              }}
+            </div>
+          </article>
+        }
+        <a class="link continue" routerLink="/catalogue">← Continuer mes découvertes</a>
+      </section>
+      <aside class="summary">
+        <h2>Votre écrin</h2>
+        <div class="summary-row">
+          <span>Sous-total</span
+          ><span>{{
+            cart.subtotalCents() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr'
+          }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Livraison estimée</span
+          ><span>{{
+            cart.shippingCents()
+              ? (cart.shippingCents() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr')
+              : 'Offerte'
+          }}</span>
+        </div>
+        <p class="shipping-message">
+          @if (cart.subtotalCents() < cart.freeShippingThresholdCents()) {
+            Encore
+            {{
+              (cart.freeShippingThresholdCents() - cart.subtotalCents()) / 100
+                | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr'
+            }}
+            pour la livraison offerte.
+          } @else {
+            La livraison de votre écrin est offerte.
+          }
+        </p>
+        <div class="summary-row summary-total">
+          <span>Total estimé</span
+          ><strong>{{
+            cart.totalCents() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr'
+          }}</strong>
+        </div>
+        <a
+          class="button wide"
+          [routerLink]="auth.user() ? '/commande' : '/connexion'"
+          [queryParams]="auth.user() ? {} : { retour: '/commande' }"
+          >Passer commande <span>↗</span></a
+        >
+        <p class="cart-note">
+          Montants définitifs recalculés par le serveur avant paiement. Paiement sécurisé · Stripe
+          test.
+        </p>
+      </aside>
+    </div>
+  }
+</div>

@@ -1,0 +1,132 @@
+<div class="container page">
+  <nav class="breadcrumbs">
+    <a routerLink="/panier">Panier</a><span>/</span><span>Livraison</span><span>/</span
+    ><span class="muted">Paiement sécurisé</span>
+  </nav>
+  <div class="page-heading">
+    <span class="eyebrow">LA DERNIÈRE ATTENTION</span>
+    <h1>Où envoyer votre écrin ?</h1>
+    <p class="small muted">Vérifiez votre adresse et votre sélection avant le paiement.</p>
+  </div>
+  @if (error()) {
+    <div class="error" role="alert">{{ error() }}</div>
+  }
+  @if (loading()) {
+    <div class="loading" role="status">Préparation de votre commande…</div>
+  } @else if (!cart.count()) {
+    <div class="empty">
+      <h2>Votre panier est vide.</h2>
+      <a routerLink="/catalogue" class="button">Découvrir nos bijoux</a>
+    </div>
+  } @else {
+    <div class="split">
+      <section>
+        <h2 class="section-title">Votre adresse de livraison</h2>
+        @for (address of addresses(); track address.id) {
+          <label class="card address-choice"
+            ><input
+              class="address-radio"
+              type="radio"
+              name="address"
+              [value]="address.id"
+              [(ngModel)]="addressId"
+            /><span
+              >{{ address.firstName }} {{ address.lastName }}<br /><span class="muted address-lines"
+                >{{ address.line1 }} {{ address.line2 }}<br />{{ address.postalCode }}
+                {{ address.city }}, France</span
+              ></span
+            ></label
+          >
+        }
+        <button class="link address-toggle" (click)="showForm.set(!showForm())">
+          {{ showForm() ? 'Fermer le formulaire' : '+ Ajouter une adresse' }}
+        </button>
+        @if (showForm()) {
+          <form [formGroup]="form" (ngSubmit)="saveAddress()" class="card">
+            <div class="field-row">
+              <div class="field">
+                <label for="firstName">Prénom</label
+                ><input id="firstName" formControlName="firstName" autocomplete="given-name" />
+              </div>
+              <div class="field">
+                <label for="lastName">Nom</label
+                ><input id="lastName" formControlName="lastName" autocomplete="family-name" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="line1">Adresse</label
+              ><input id="line1" formControlName="line1" autocomplete="address-line1" />
+            </div>
+            <div class="field">
+              <label for="line2">Complément d’adresse (facultatif)</label
+              ><input id="line2" formControlName="line2" autocomplete="address-line2" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="postalCode">Code postal</label
+                ><input
+                  id="postalCode"
+                  formControlName="postalCode"
+                  autocomplete="postal-code"
+                  inputmode="numeric"
+                />
+              </div>
+              <div class="field">
+                <label for="city">Ville</label
+                ><input id="city" formControlName="city" autocomplete="address-level2" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="phone">Téléphone (facultatif)</label
+              ><input id="phone" formControlName="phone" autocomplete="tel" type="tel" />
+            </div>
+            <p class="small muted">Pays : France métropolitaine</p>
+            @if (addressSubmitted() && form.invalid) {
+              <p class="field-error" role="alert">
+                Complétez les champs obligatoires et un code postal français à 5 chiffres.
+              </p>
+            }
+            <button class="button secondary" [disabled]="busy()">Enregistrer cette adresse</button>
+          </form>
+        }
+        <p class="small muted">
+          Votre adresse sera conservée dans votre compte. Une copie immuable accompagne chaque
+          commande.
+        </p>
+      </section>
+      <aside class="summary">
+        <h2>Votre sélection</h2>
+        @for (line of cart.items(); track line.id) {
+          <div class="summary-row">
+            <span>{{ line.variant.product.name }} × {{ line.quantity }}</span
+            ><span>{{
+              (line.variant.priceCents * line.quantity) / 100
+                | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr'
+            }}</span>
+          </div>
+        }
+        <div class="summary-row">
+          <span>Livraison</span
+          ><span>{{
+            cart.shippingCents()
+              ? (cart.shippingCents() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr')
+              : 'Offerte'
+          }}</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>Total estimé TTC</span
+          ><strong>{{
+            cart.totalCents() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr'
+          }}</strong>
+        </div>
+        <button class="button wide" (click)="pay()" [disabled]="!addressId || busy()">
+          {{ busy() ? 'Préparation du paiement…' : 'Continuer vers Stripe' }} <span>↗</span>
+        </button>
+        <p class="small muted payment-note">
+          Le montant final est recalculé par le serveur. Paiement Stripe en mode test. Les données
+          de carte ne transitent jamais par AuraFarm.
+        </p>
+      </aside>
+    </div>
+  }
+</div>

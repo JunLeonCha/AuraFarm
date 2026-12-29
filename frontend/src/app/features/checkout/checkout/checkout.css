@@ -1,0 +1,29 @@
+.section-title {
+  font-size: 30px;
+}
+
+.address-choice {
+  display: flex;
+  gap: 15px;
+  align-items: start;
+  cursor: pointer;
+}
+
+.address-radio {
+  width: auto;
+  min-height: auto;
+  margin-top: 3px;
+}
+
+.address-lines {
+  line-height: 1.8;
+}
+
+.address-toggle {
+  margin: 5px 0 25px;
+}
+
+.payment-note {
+  font-size: 10px;
+  margin-top: 18px;
+}

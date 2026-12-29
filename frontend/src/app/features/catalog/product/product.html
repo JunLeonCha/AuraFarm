@@ -1,0 +1,119 @@
+<div class="container page">
+  <nav class="breadcrumbs">
+    <a routerLink="/">Accueil</a><span>/</span><a routerLink="/catalogue">La collection</a
+    ><span>/</span><span>{{ product()?.name ?? 'Votre bijou' }}</span>
+  </nav>
+  @if (loading()) {
+    <div class="loading" role="status">Votre bijou se dévoile…</div>
+  } @else if (!product()) {
+    <div class="empty">
+      <h1>Ce bijou est introuvable.</h1>
+      <p>{{ error() }}</p>
+      <a routerLink="/catalogue" class="button">Revenir à la collection</a>
+    </div>
+  } @else {
+    <div class="product-layout">
+      <div>
+        <img
+          class="gallery-main"
+          [src]="product()!.images[imageIndex()]?.url || '/images/product-1.svg'"
+          [alt]="product()!.images[imageIndex()]?.altText || product()!.name"
+          width="600"
+          height="640"
+        />
+        @if (product()!.images.length > 1) {
+          <div class="thumbnails">
+            @for (image of product()!.images; track image.url; let i = $index) {
+              <button
+                (click)="imageIndex.set(i)"
+                [class.selected]="imageIndex() === i"
+                [attr.aria-label]="'Voir la photo ' + (i + 1)"
+              >
+                <img [src]="image.url" [alt]="image.altText" width="75" height="80" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div class="product-copy">
+        <span class="eyebrow">{{ product()!.category.name }} · AURAFARM</span>
+        <h1>{{ product()!.name }}</h1>
+        <p class="small muted">{{ product()!.material }}</p>
+        <p class="detail-price">
+          {{
+            (selected()?.priceCents ?? product()!.priceCents) / 100
+              | currency: 'EUR' : 'symbol' : '1.0-2' : 'fr'
+          }}
+        </p>
+        <p class="description">{{ product()!.description }}</p>
+        <p class="variant-label" id="variant-heading">Choisir votre taille / finition</p>
+        <div class="variant-buttons" role="group" aria-labelledby="variant-heading">
+          @for (variant of product()!.variants; track variant.id) {
+            <button
+              (click)="select(variant)"
+              [class.selected]="selected()?.id === variant.id"
+              [attr.aria-pressed]="selected()?.id === variant.id"
+            >
+              {{ variant.size || variant.finish || 'Taille unique' }}
+              @if (variant.size && variant.finish) {
+                <span> · {{ variant.finish }}</span>
+              }
+            </button>
+          }
+        </div>
+        <p class="availability">
+          {{ stock() > 0 ? 'Disponible · ' + stock() + ' pièce(s)' : 'Actuellement indisponible' }}
+        </p>
+        @if (error()) {
+          <div class="error" role="alert">{{ error() }}</div>
+        }
+        <div class="product-actions">
+          <div class="quantity">
+            <button
+              aria-label="Diminuer la quantité"
+              (click)="quantity.set(quantity() - 1)"
+              [disabled]="quantity() <= 1"
+            >
+              −</button
+            ><span>{{ quantity() }}</span
+            ><button
+              aria-label="Augmenter la quantité"
+              (click)="quantity.set(quantity() + 1)"
+              [disabled]="quantity() >= stock() || quantity() >= cart.maxLineQuantity()"
+            >
+              +
+            </button>
+          </div>
+          <button class="button" (click)="add()" [disabled]="!stock() || busy()">
+            {{ busy() ? 'Ajout en cours…' : 'Ajouter au panier' }} <span>↗</span>
+          </button>
+        </div>
+        <p class="care-line">Un écrin inclus · Paiement sécurisé par Stripe</p>
+        <div class="details">
+          <details open>
+            <summary>LES DÉTAILS QUI COMPTENT</summary>
+            <p>
+              {{ product()!.material }}. Une pièce pensée pour accompagner votre quotidien.
+              Référez-vous à la variante choisie pour la taille et la finition.
+            </p>
+          </details>
+          <details>
+            <summary>PRENDRE SOIN DE VOTRE BIJOU</summary>
+            <p>
+              Conservez votre bijou dans son écrin, à l’abri de l’humidité. Évitez les parfums et
+              nettoyez délicatement avec un chiffon doux.
+            </p>
+          </details>
+          <details>
+            <summary>LIVRAISON & RETOURS</summary>
+            <p>
+              Livraison en France métropolitaine. Les frais sont calculés avant paiement. Cette
+              boutique de démonstration utilise uniquement Stripe en mode test.
+            </p>
+          </details>
+        </div>
+        <p class="sku">Référence {{ selected()?.sku }}</p>
+      </div>
+    </div>
+  }
+</div>

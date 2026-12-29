@@ -1,0 +1,201 @@
+<section id="aura-studio" class="studio" aria-labelledby="studio-title">
+  <div class="studio-heading">
+    <div>
+      <p class="studio-eyebrow">Une pièce, mille façons d’être vous.</p>
+      <h2 id="studio-title">Le studio <em>d’aura.</em></h2>
+    </div>
+    <p class="studio-intro">
+      Choisissez votre bijou, sa nuance, son angle.<br />Un petit terrain de jeu, juste pour vous.
+    </p>
+  </div>
+
+  @if (product(); as selected) {
+    <div class="studio-workbench">
+      <div class="studio-visual">
+        <div class="studio-scene-bar">
+          <span class="studio-micro">Fond de scène</span>
+          <div class="studio-scenes" role="group" aria-label="Fond de scène">
+            <button
+              type="button"
+              class="scene-choice scene-swatch-sable"
+              [attr.aria-pressed]="scene() === 'sable'"
+              (click)="chooseScene('sable')"
+            >
+              <span aria-hidden="true"></span>Sable
+            </button>
+            <button
+              type="button"
+              class="scene-choice scene-swatch-sauge"
+              [attr.aria-pressed]="scene() === 'sauge'"
+              (click)="chooseScene('sauge')"
+            >
+              <span aria-hidden="true"></span>Sauge
+            </button>
+            <button
+              type="button"
+              class="scene-choice scene-swatch-papier"
+              [attr.aria-pressed]="scene() === 'papier'"
+              (click)="chooseScene('papier')"
+            >
+              <span aria-hidden="true"></span>Papier
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="studio-stage"
+          [class.scene-sauge]="scene() === 'sauge'"
+          [class.scene-papier]="scene() === 'papier'"
+          [class.is-dragging]="dragging()"
+          [style.--composition-angle]="angle() + 'deg'"
+          [style.--paper-angle]="-angle() * 0.35 - 8 + 'deg'"
+          role="group"
+          aria-label="Composition du bijou"
+          aria-describedby="studio-gesture"
+          (pointerdown)="startDrag($event)"
+          (pointermove)="moveDrag($event)"
+          (pointerup)="stopDrag($event)"
+          (pointercancel)="stopDrag($event)"
+          (lostpointercapture)="stopDrag($event)"
+        >
+          <span class="studio-stage-label studio-micro">Votre prochain coup de cœur</span>
+          <div class="studio-paper" aria-hidden="true"></div>
+          <div class="studio-composition">
+            <div class="studio-product">
+              <img
+                class="studio-image"
+                [src]="selected.images[0]?.url || '/images/product-1.svg'"
+                [alt]="selected.images[0]?.altText || selected.name"
+                width="600"
+                height="640"
+                draggable="false"
+              />
+            </div>
+          </div>
+          <p id="studio-gesture" class="studio-gesture">
+            <span aria-hidden="true">↔</span> Glissez pour incliner<br /><span
+              >ou utilisez le curseur ci-dessous</span
+            >
+          </p>
+        </div>
+
+        <div class="studio-rotation">
+          <label for="studio-rotation">Tourner la composition</label>
+          <span class="rotation-edge" aria-hidden="true">−24°</span>
+          <input
+            #rotation
+            id="studio-rotation"
+            type="range"
+            min="-24"
+            max="24"
+            step="1"
+            [value]="angle()"
+            [attr.aria-valuetext]="angle() + ' degrés'"
+            (input)="setAngle(rotation.value)"
+          />
+          <span class="rotation-edge" aria-hidden="true">+24°</span>
+          <output for="studio-rotation">{{ angle() }}°</output>
+        </div>
+      </div>
+
+      <div class="studio-details">
+        <div class="studio-detail-top studio-micro">
+          <span>À votre image</span>
+        </div>
+        <div class="studio-caption">
+          <p class="studio-category">{{ selected.category.name }}</p>
+          <h3>{{ selected.name }}</h3>
+          <p class="studio-material">{{ selected.material }}</p>
+          <p class="studio-price">
+            {{ priceCents() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr' }}
+          </p>
+          <p class="studio-description">{{ description() }}</p>
+        </div>
+        <div class="studio-purchase">
+          <label class="studio-micro" for="studio-variant">Votre variante</label>
+          <select
+            #variantPicker
+            id="studio-variant"
+            [value]="variant()?.id || ''"
+            (change)="chooseVariant(variantPicker.value)"
+            [disabled]="variants().length === 0"
+          >
+            @for (choice of variants(); track choice.id) {
+              <option [value]="choice.id">
+                {{ variantLabel(choice) }}{{ choice.availableStock <= 0 ? ' — Épuisée' : '' }}
+              </option>
+            } @empty {
+              <option value="">Aucune variante disponible</option>
+            }
+          </select>
+          <p class="studio-stock" [class.is-unavailable]="stock() === 0">
+            <span aria-hidden="true"></span
+            >{{
+              stock() > 0
+                ? 'En stock · ' +
+                  stock() +
+                  (stock() > 1 ? ' pièces disponibles' : ' pièce disponible')
+                : 'Cette variante est épuisée'
+            }}
+          </p>
+          <button
+            class="studio-add"
+            type="button"
+            [disabled]="!canAdd()"
+            [attr.aria-busy]="busy()"
+            (click)="addToCart()"
+          >
+            <span>{{ busy() ? 'Ajout en cours…' : 'Ajouter au panier' }}</span
+            ><span aria-hidden="true">＋</span>
+          </button>
+          <a class="studio-product-link" [routerLink]="['/bijoux', selected.slug]"
+            >Tous les détails de la pièce <span aria-hidden="true">↗</span></a
+          >
+          <div class="studio-feedback">
+            @if (error()) {
+              <p class="studio-error" role="alert">{{ error() }}</p>
+            }
+            @if (notice()) {
+              <p role="status">{{ notice() }} <a routerLink="/panier">Voir mon panier ↗</a></p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="studio-selection-heading">
+      <span class="studio-micro">Choisissez votre pièce</span
+      ><span class="studio-micro"
+        >{{ pieces().length }} façons de rayonner <span aria-hidden="true">↘</span></span
+      >
+    </div>
+    <div class="studio-pieces" role="group" aria-label="Bijoux à composer">
+      @for (piece of pieces(); track piece.id; let index = $index) {
+        <button
+          type="button"
+          class="studio-piece"
+          [class.is-selected]="piece.id === selected.id"
+          [attr.aria-pressed]="piece.id === selected.id"
+          [attr.aria-label]="'Composer avec ' + piece.name"
+          (click)="chooseProduct(piece, index < productIndex() ? -1 : 1)"
+        >
+          <span class="studio-piece-art"
+            ><img
+              [src]="piece.images[0]?.url || '/images/product-1.svg'"
+              alt=""
+              width="150"
+              height="160"
+              loading="lazy"
+              draggable="false"
+            /><span class="studio-piece-arrow" aria-hidden="true">✓</span></span
+          >
+          <span class="studio-piece-name">{{ piece.name }}</span>
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="studio-empty">
+      La sélection arrive bientôt. <a routerLink="/catalogue">Explorer la boutique ↗</a>
+    </p>
+  }
+</section>

@@ -1,0 +1,56 @@
+<div class="container page">
+  <div class="auth-layout">
+    <div class="auth-form">
+      <span class="eyebrow">VOTRE ESPACE AURAFARM</span>
+      <h1>Heureux de<br />vous retrouver.</h1>
+      <p class="muted small">Vos bijoux préférés et vos belles histoires, au même endroit.</p>
+      @if (error()) {
+        <div class="error" role="alert">{{ error() }}</div>
+      }
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="field">
+          <label for="email">Email</label
+          ><input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="vous@exemple.fr"
+            aria-describedby="email-error"
+          />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <p class="field-error" id="email-error">Saisissez une adresse email valide.</p>
+          }
+        </div>
+        <div class="field">
+          <label for="password">Mot de passe</label
+          ><input
+            id="password"
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            aria-describedby="password-error"
+          />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="field-error" id="password-error">Le mot de passe est requis.</p>
+          }
+        </div>
+        <button type="submit" class="button wide" [disabled]="busy()">
+          {{ busy() ? 'Connexion…' : 'Se connecter' }} <span>↗</span>
+        </button>
+      </form>
+      <p class="auth-foot">
+        Une première visite ?
+        <a routerLink="/inscription" [queryParams]="{ retour: retour }">Créer mon compte</a>
+      </p>
+      <p class="small muted demo-note">Boutique de démonstration · Aucun paiement réel.</p>
+    </div>
+    <img
+      class="auth-photo"
+      src="/images/atelier.jpg"
+      alt="Un bijou doré délicat dans la main"
+      width="900"
+      height="1186"
+    />
+  </div>
+</div>

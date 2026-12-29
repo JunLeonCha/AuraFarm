@@ -1,0 +1,15 @@
+# Usage : docker compose -f compose.yaml -f compose.production.yaml up -d --build
+# Renseigner SITE_ADDRESS=bijoux.example.fr et les origines HTTPS dans .env.
+# Les ports sont remplacés : seul Caddy devient public, PostgreSQL reste privé.
+services:
+  api:
+    environment:
+      NODE_ENV: production
+  migrate:
+    environment:
+      NODE_ENV: production
+  proxy:
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"

@@ -1,0 +1,31 @@
+<div class="container page">
+  <div class="empty payment-panel">
+    <span class="eyebrow">{{
+      cancelled ? 'VOTRE SÉLECTION VOUS ATTEND' : 'MERCI DE VOTRE VISITE'
+    }}</span>
+    <h1 class="payment-title">
+      {{ cancelled ? 'Prenez votre temps.' : 'Votre histoire continue.' }}
+    </h1>
+    <p>
+      {{
+        cancelled
+          ? 'Le paiement a été interrompu. Retrouvez votre sélection dans votre panier.'
+          : 'La confirmation du paiement est vérifiée par notre serveur. Votre retour sur cette page ne constitue pas une preuve de paiement.'
+      }}
+    </p>
+    @if (order()) {
+      <p class="notice" role="status">
+        Commande {{ order()!.orderNumber }} · {{ statusLabel(order()!.status) }}
+      </p>
+    }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+    <div class="stack payment-actions">
+      <a class="button" [routerLink]="cancelled ? '/panier' : '/compte'">{{
+        cancelled ? 'Revenir au panier' : 'Voir mes commandes'
+      }}</a
+      ><a class="link" routerLink="/catalogue">Continuer mes découvertes ↗</a>
+    </div>
+  </div>
+</div>

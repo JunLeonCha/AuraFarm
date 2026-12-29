@@ -1,0 +1,36 @@
+.card-discover {
+  border-radius: 999px;
+  position: absolute;
+  inset: auto 12px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 15px;
+  background: var(--acid);
+  color: var(--ink);
+  font-size: 12px;
+  transform: translateY(calc(100% + 14px));
+  transition: transform 0.4s var(--ease-soft);
+}
+.card-discover > span {
+  font-size: 21px;
+}
+.product-card:hover .card-discover,
+.product-card:focus-visible .card-discover {
+  transform: translateY(0);
+}
+@media (hover: none) {
+  .card-discover {
+    inset: auto 10px 10px auto;
+    padding: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 0;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-discover {
+    transition: none;
+  }
+}

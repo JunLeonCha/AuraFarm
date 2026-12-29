@@ -1,0 +1,33 @@
+<div class="container page">
+  @if (information) {
+    <div class="information-content">
+      <span class="eyebrow">LA MAISON AURAFARM</span>
+      <h1 class="page-title">Le soin du détail.</h1>
+      <p>
+        AuraFarm est une boutique fictive de démonstration, conçue pour explorer une expérience
+        e-commerce complète. Les paiements utilisent uniquement Stripe en mode test et aucune
+        expédition réelle n’est effectuée.
+      </p>
+      <h2 class="information-subtitle">Livraison & entretien</h2>
+      <p>
+        Le parcours est prévu pour la France métropolitaine. Les frais de livraison configurés dans
+        la boutique sont affichés avant le paiement. Pour préserver l’éclat de votre bijou, évitez
+        l’humidité et les produits parfumés ; utilisez un chiffon doux et rangez-le dans son écrin.
+      </p>
+      <h2 class="information-subtitle">À propos de cette démonstration</h2>
+      <p>
+        Cette version n’est pas ouverte à la vente réelle. Les informations du vendeur, conditions
+        de vente, politiques de retour et textes de confidentialité devront être complétés et
+        validés avant un lancement commercial.
+      </p>
+      <a routerLink="/catalogue" class="button spaced-content">Découvrir la collection ↗</a>
+    </div>
+  } @else {
+    <div class="empty">
+      <span class="eyebrow">404 · UNE PETITE ÉCHAPPÉE</span>
+      <h1 class="page-title">Cette page s’est éclipsée.</h1>
+      <p>Votre prochain coup de cœur vous attend dans la collection.</p>
+      <a routerLink="/catalogue" class="button">Retrouver les bijoux ↗</a>
+    </div>
+  }
+</div>

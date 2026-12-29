@@ -1,0 +1,20 @@
+<a class="product-card" [routerLink]="['/bijoux', product().slug]"
+  ><div class="product-image">
+    <img
+      [src]="product().images[0]?.url || '/images/product-1.svg'"
+      [alt]="product().images[0]?.altText || product().name"
+      loading="lazy"
+      width="600"
+      height="640"
+    />
+    @if (badge()) {
+      <span class="badge">{{ badge() }}</span>
+    }
+    <span class="card-discover" aria-hidden="true">Découvrir la pièce <span>↗</span></span>
+  </div>
+  <h3 class="product-name">{{ product().name }}</h3>
+  <p class="product-meta">{{ product().material }}</p>
+  <p class="product-price">
+    {{ product().priceCents / 100 | currency: 'EUR' : 'symbol' : '1.0-2' : 'fr' }}
+  </p></a
+>

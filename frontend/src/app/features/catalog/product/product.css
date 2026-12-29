@@ -1,0 +1,139 @@
+.product-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 80px;
+}
+.gallery-main {
+  border-radius: 32px;
+  width: 100%;
+  aspect-ratio: 1/1.12;
+  object-fit: cover;
+  background: var(--soft);
+}
+.thumbnails {
+  display: flex;
+  gap: 12px;
+  margin-top: 15px;
+}
+.thumbnails button {
+  border-radius: 18px;
+  overflow: hidden;
+  width: 75px;
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 0;
+}
+.thumbnails button.selected {
+  border-color: var(--ink);
+}
+.product-copy {
+  padding-top: 32px;
+}
+.product-copy h1 {
+  font-size: 52px;
+  margin: 20px 0 14px;
+}
+.detail-price {
+  font-size: 20px;
+  margin: 20px 0;
+}
+.description {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 25px 0 30px;
+  max-width: 400px;
+}
+.variant-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.variant-buttons button {
+  padding: 13px 16px;
+  min-width: 53px;
+  background: transparent;
+  border: 1px solid var(--line);
+  font-size: 11px;
+}
+.variant-buttons button.selected {
+  border-color: var(--ink);
+  background: var(--soft);
+}
+.availability {
+  font-size: 10px;
+  color: #58704a;
+  margin: 18px 0;
+}
+.availability:before {
+  content: '●';
+  font-size: 7px;
+  margin-right: 7px;
+}
+.product-actions {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.product-actions .button {
+  flex: 1;
+}
+.details {
+  border-top: 1px solid var(--line);
+  margin-top: 30px;
+}
+.details details {
+  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
+}
+.details summary {
+  font-size: 11px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+}
+.details p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 17px 0 0;
+}
+.care-line {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+.sku {
+  font-size: 9px;
+  color: var(--muted);
+  margin: 20px 0;
+}
+@media (max-width: 1000px) {
+  .product-layout {
+    gap: 35px;
+  }
+  .product-copy {
+    padding-top: 10px;
+  }
+  .product-copy h1 {
+    font-size: 43px;
+  }
+}
+@media (max-width: 700px) {
+  .product-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .product-copy h1 {
+    font-size: 43px;
+  }
+  .product-copy {
+    padding: 0;
+  }
+  .gallery-main {
+    aspect-ratio: 1/1.1;
+  }
+}
+.variant-label {
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  margin-bottom: 8px;
+}

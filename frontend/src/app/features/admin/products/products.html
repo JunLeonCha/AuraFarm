@@ -1,0 +1,343 @@
+<div class="container page">
+  <div class="page-heading">
+    <span class="eyebrow">L’ATELIER AURAFARM</span>
+    <h1>La collection, en détail.</h1>
+    <p class="small muted">Gérez les pièces, leurs variantes et le stock disponible.</p>
+  </div>
+  <nav class="tabs">
+    <a routerLink="/admin">Vue d’ensemble</a
+    ><a routerLink="/admin/produits" class="active">Produits & stocks</a
+    ><a routerLink="/admin/commandes">Commandes</a>
+  </nav>
+  @if (error()) {
+    <div class="error" role="alert">{{ error() }}</div>
+  }
+  @if (message()) {
+    <div class="notice" role="status">{{ message() }}</div>
+  }
+  <details class="card">
+    <summary class="category-heading">Gérer les catégories</summary>
+    <div class="category-list">
+      @for (category of categories(); track category.id) {
+        <button (click)="editCategory(category)">
+          {{ category.name }} {{ category.isActive === false ? '(inactive)' : '' }} ✎
+        </button>
+      }
+    </div>
+    <form class="category-form" (ngSubmit)="saveCategory()">
+      <div class="field">
+        <label for="categoryName">Nom de catégorie</label
+        ><input
+          id="categoryName"
+          name="categoryName"
+          [(ngModel)]="categoryForm.name"
+          required
+          maxlength="100"
+        />
+      </div>
+      <div class="field">
+        <label for="categorySlug">Slug de catégorie</label
+        ><input
+          id="categorySlug"
+          name="categorySlug"
+          [(ngModel)]="categoryForm.slug"
+          required
+          pattern="[a-z0-9]+(-[a-z0-9]+)*"
+        />
+      </div>
+      <button class="button secondary" [disabled]="busy()">
+        {{ categoryId ? 'Modifier' : 'Créer' }}
+      </button>
+    </form>
+    @if (categoryId) {
+      <div class="stack spaced-content">
+        <button class="link" (click)="toggleCategory()">
+          {{ categoryForm.isActive ? 'Désactiver' : 'Activer' }} la catégorie</button
+        ><button class="link" (click)="resetCategory()">Nouvelle catégorie</button>
+      </div>
+    }
+  </details>
+  <div class="admin-toolbar">
+    <span class="small muted">{{ products().length }} pièce(s) au catalogue</span
+    ><button class="button" (click)="newProduct()">+ Ajouter un bijou</button>
+  </div>
+  @if (showEditor()) {
+    <section class="editor" id="product-editor">
+      <div class="section-heading">
+        <h2>{{ editingId ? 'Modifier le bijou' : 'Un nouveau bijou' }}</h2>
+        <button class="link" (click)="showEditor.set(false)">Fermer</button>
+      </div>
+      <form (ngSubmit)="save()" #productForm="ngForm">
+        <div class="editor-grid">
+          <div>
+            <div class="field">
+              <label for="productName">Nom du bijou</label
+              ><input
+                id="productName"
+                name="name"
+                [(ngModel)]="editor.name"
+                required
+                maxlength="160"
+              />
+            </div>
+            <div class="field">
+              <label for="slug">Slug (URL)</label
+              ><input
+                id="slug"
+                name="slug"
+                [(ngModel)]="editor.slug"
+                required
+                pattern="[a-z0-9]+(-[a-z0-9]+)*"
+              />
+            </div>
+            <div class="field">
+              <label for="category">Catégorie</label
+              ><select id="category" name="categoryId" [(ngModel)]="editor.categoryId" required>
+                <option value="">Choisir une catégorie</option>
+                @for (category of categories(); track category.id) {
+                  <option [value]="category.id">{{ category.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="material">Matière</label
+              ><input id="material" name="material" [(ngModel)]="editor.material" required />
+            </div>
+          </div>
+          <div>
+            <div class="field">
+              <label for="description">Description</label
+              ><textarea
+                id="description"
+                name="description"
+                [(ngModel)]="editor.description"
+                required
+              ></textarea>
+            </div>
+            <div class="field">
+              <label for="imageUrl">Image (URL HTTPS ou fichier /images/)</label
+              ><input
+                id="imageUrl"
+                name="imageUrl"
+                [(ngModel)]="editor.imageUrl"
+                required
+                placeholder="/images/product-1.svg"
+              />
+            </div>
+            <div class="field">
+              <label for="imageAlt">Texte alternatif de l’image</label
+              ><input id="imageAlt" name="imageAlt" [(ngModel)]="editor.imageAlt" required />
+            </div>
+            <label class="stack"
+              ><input type="checkbox" name="isActive" [(ngModel)]="editor.isActive" /> Publié dans
+              la boutique</label
+            >
+          </div>
+        </div>
+        @if (!editingId) {
+          <h3>Première variante</h3>
+          <div class="variant-grid">
+            <div class="field">
+              <label for="sku">SKU unique</label
+              ><input id="sku" name="sku" [(ngModel)]="newVariant.sku" required />
+            </div>
+            <div class="field">
+              <label for="size">Taille</label
+              ><input id="size" name="size" [(ngModel)]="newVariant.size" />
+            </div>
+            <div class="field">
+              <label for="finish">Finition</label
+              ><input id="finish" name="finish" [(ngModel)]="newVariant.finish" />
+            </div>
+            <div class="field">
+              <label for="price">Prix TTC (€)</label
+              ><input
+                id="price"
+                name="price"
+                type="number"
+                min="0.01"
+                step="0.01"
+                [(ngModel)]="newVariant.price"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="stock">Stock physique</label
+              ><input
+                id="stock"
+                name="stock"
+                type="number"
+                min="0"
+                step="1"
+                [(ngModel)]="newVariant.stock"
+                required
+              />
+            </div>
+          </div>
+        }
+        <button class="button" [disabled]="busy() || productForm.invalid">
+          {{ busy() ? 'Enregistrement…' : 'Enregistrer le bijou' }}
+        </button>
+      </form>
+      @if (editingId) {
+        <h3 class="subsection">Variantes & stocks</h3>
+        @for (variant of variantEditors; track variant.id) {
+          <div class="variant-card">
+            <div class="variant-grid">
+              <div class="field">
+                <label [for]="'sku-' + variant.id">SKU</label
+                ><input [id]="'sku-' + variant.id" [(ngModel)]="variant.sku" />
+              </div>
+              <div class="field">
+                <label [for]="'size-' + variant.id">Taille</label
+                ><input [id]="'size-' + variant.id" [(ngModel)]="variant.size" />
+              </div>
+              <div class="field">
+                <label [for]="'finish-' + variant.id">Finition</label
+                ><input [id]="'finish-' + variant.id" [(ngModel)]="variant.finish" />
+              </div>
+              <div class="field">
+                <label [for]="'price-' + variant.id">Prix TTC (€)</label
+                ><input
+                  [id]="'price-' + variant.id"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  [(ngModel)]="variant.price"
+                />
+              </div>
+            </div>
+            <div class="stack">
+              <label class="stack"
+                ><input type="checkbox" [(ngModel)]="variant.isActive" /> Variante active</label
+              ><button class="link" (click)="saveVariant(variant)" [disabled]="busy()">
+                Enregistrer la variante
+              </button>
+            </div>
+            <p class="small muted stock-summary">
+              Stock réservé : {{ variant.stockReserved }} · Disponible :
+              {{ variant.availableStock }}
+            </p>
+            <div class="stock-row">
+              <div class="field">
+                <label [for]="'stock-' + variant.id">Stock physique</label
+                ><input
+                  [id]="'stock-' + variant.id"
+                  type="number"
+                  [min]="variant.stockReserved"
+                  step="1"
+                  [(ngModel)]="variant.stock"
+                />
+              </div>
+              <div class="field">
+                <label [for]="'reason-' + variant.id">Motif de l’ajustement</label
+                ><input
+                  [id]="'reason-' + variant.id"
+                  [(ngModel)]="variant.reason"
+                  placeholder="Réassort, inventaire…"
+                />
+              </div>
+              <button
+                class="button secondary"
+                (click)="saveStock(variant)"
+                [disabled]="busy() || !variant.reason.trim()"
+              >
+                Ajuster
+              </button>
+            </div>
+          </div>
+        }
+        <details class="variant-card">
+          <summary class="expand-heading">+ Ajouter une variante</summary>
+          <div class="variant-grid spaced-content">
+            <div class="field">
+              <label for="newSku">SKU</label><input id="newSku" [(ngModel)]="newVariant.sku" />
+            </div>
+            <div class="field">
+              <label for="newSize">Taille</label
+              ><input id="newSize" [(ngModel)]="newVariant.size" />
+            </div>
+            <div class="field">
+              <label for="newFinish">Finition</label
+              ><input id="newFinish" [(ngModel)]="newVariant.finish" />
+            </div>
+            <div class="field">
+              <label for="newPrice">Prix TTC (€)</label
+              ><input
+                id="newPrice"
+                type="number"
+                min="0.01"
+                step="0.01"
+                [(ngModel)]="newVariant.price"
+              />
+            </div>
+            <div class="field">
+              <label for="newStock">Stock initial</label
+              ><input id="newStock" type="number" min="0" [(ngModel)]="newVariant.stock" />
+            </div>
+          </div>
+          <button
+            class="button secondary"
+            (click)="addVariant()"
+            [disabled]="busy() || !newVariant.sku"
+          >
+            Créer la variante
+          </button>
+        </details>
+      }
+    </section>
+  }
+  @if (loading()) {
+    <div class="loading" role="status">Chargement de la collection…</div>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Bijou</th>
+            <th>Référence</th>
+            <th>Catégorie</th>
+            <th>Prix</th>
+            <th>Disponible / réservé</th>
+            <th>État</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of products(); track product.id) {
+            <tr>
+              <td>
+                <img
+                  class="mini-image"
+                  [src]="product.images[0]?.url || '/images/product-1.svg'"
+                  [alt]="product.name"
+                  width="50"
+                  height="60"
+                />
+              </td>
+              <td>{{ product.name }}</td>
+              <td>{{ product.category.name }}</td>
+              <td>{{ product.priceCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr' }}</td>
+              <td>{{ stockOf(product) }} / {{ reservedOf(product) }}</td>
+              <td>
+                <span class="status">{{ product.isActive ? 'Publié' : 'Archivé' }}</span>
+              </td>
+              <td>
+                <div class="stack">
+                  <button class="link" (click)="edit(product)">Modifier</button
+                  ><button class="link" (click)="toggle(product)" [disabled]="busy()">
+                    {{ product.isActive ? 'Archiver' : 'Publier' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">Aucun bijou au catalogue.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

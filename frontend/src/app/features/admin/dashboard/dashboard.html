@@ -1,0 +1,44 @@
+<div class="container page">
+  <div class="page-heading">
+    <span class="eyebrow">L’ATELIER AURAFARM</span>
+    <h1>Chaque détail compte.</h1>
+    <p class="small muted">Gérez votre collection, vos stocks et les commandes de vos clients.</p>
+  </div>
+  <nav class="tabs">
+    <a routerLink="/admin" class="active">Vue d’ensemble</a
+    ><a routerLink="/admin/produits">Produits & stocks</a
+    ><a routerLink="/admin/commandes">Commandes</a><a routerLink="/compte">Mon compte</a>
+  </nav>
+  @if (error()) {
+    <div class="error" role="alert">{{ error() }}</div>
+  }
+  @if (loading()) {
+    <div class="loading" role="status">Chargement du tableau de bord…</div>
+  } @else {
+    <div class="metrics">
+      <div class="metric">
+        <span class="eyebrow">PIÈCES AU CATALOGUE</span><strong>{{ productCount() }}</strong
+        ><a class="link" routerLink="/admin/produits">Gérer la collection ↗</a>
+      </div>
+      <div class="metric">
+        <span class="eyebrow">COMMANDES</span><strong>{{ orderCount() }}</strong
+        ><a class="link" routerLink="/admin/commandes">Suivre les commandes ↗</a>
+      </div>
+      <div class="metric">
+        <span class="eyebrow">COMMANDES À PRÉPARER</span><strong>{{ toPrepare() }}</strong>
+        <p class="small muted">Paiements confirmés par le serveur</p>
+      </div>
+    </div>
+    <div class="card subsection">
+      <h2 class="section-title">Votre prochain geste.</h2>
+      <p class="small muted">
+        Créez une pièce, ajustez une variante ou préparez une commande. Les prix, les stocks et les
+        transitions sont contrôlés par l’API.
+      </p>
+      <div class="stack">
+        <a routerLink="/admin/produits" class="button">Gérer les bijoux ↗</a
+        ><a routerLink="/admin/commandes" class="button secondary">Voir les commandes</a>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-11-04T16:17:55.266Z",
+  "baseURL": "http://localhost:4200",
+  "captures": [
+    {
+      "file": "01-accueil.png",
+      "caption": "Accueil de la boutique AuraFarm",
+      "url": "http://localhost:4200/"
+    },
+    {
+      "file": "11-inspiration.png",
+      "caption": "Choix interactif de l’aura du jour",
+      "url": "http://localhost:4200/"
+    },
+    {
+      "file": "02-catalogue.png",
+      "caption": "Catalogue, recherche, filtres et tri",
+      "url": "http://localhost:4200/catalogue"
+    },
+    {
+      "file": "03-produit.png",
+      "caption": "Fiche bijou et choix de variante",
+      "url": "http://localhost:4200/bijoux/bague-orbite"
+    },
+    {
+      "file": "04-panier.png",
+      "caption": "Panier et estimation de livraison",
+      "url": "http://localhost:4200/panier"
+    },
+    {
+      "file": "05-connexion.png",
+      "caption": "Connexion au compte client",
+      "url": "http://localhost:4200/connexion"
+    },
+    {
+      "file": "06-commande.png",
+      "caption": "Choix de l’adresse et récapitulatif avant Stripe",
+      "url": "http://localhost:4200/commande"
+    },
+    {
+      "file": "07-adresses.png",
+      "caption": "Adresses enregistrées du compte client",
+      "url": "http://localhost:4200/compte?onglet=adresses"
+    },
+    {
+      "file": "08-administration.png",
+      "caption": "Administration des bijoux, variantes et stocks",
+      "url": "http://localhost:4200/admin/produits"
+    },
+    {
+      "file": "09-edition-produit.png",
+      "caption": "Modification d’un bijou et gestion de ses variantes",
+      "url": "http://localhost:4200/admin/produits"
+    },
+    {
+      "file": "10-mobile.png",
+      "caption": "Accueil sur mobile",
+      "url": "http://localhost:4200/"
+    }
+  ]
+}

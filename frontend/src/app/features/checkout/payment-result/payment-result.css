@@ -1,0 +1,14 @@
+.payment-panel {
+  max-width: 750px;
+  margin: 30px auto;
+}
+
+.payment-title {
+  margin-top: 25px;
+  font-size: 48px;
+}
+
+.payment-actions {
+  justify-content: center;
+  margin-top: 30px;
+}

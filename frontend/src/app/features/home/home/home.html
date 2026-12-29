@@ -1,0 +1,133 @@
+<section class="hero" aria-labelledby="hero-title" [attr.data-scene]="selectedScene()">
+  <div class="hero-composition">
+    <div class="hero-copy">
+      <p class="hero-kicker" data-enter>Un peu de vous. Beaucoup d’éclat.</p>
+      <h1 id="hero-title">
+        <span class="hero-line" data-enter>Votre aura,</span
+        ><span class="hero-line" data-enter><em>naturellement.</em></span>
+      </h1>
+      <p class="hero-description" data-enter>
+        Des lignes douces, un éclat singulier.<br />Des bijoux qui vous ressemblent, tout
+        simplement.
+      </p>
+      <a class="hero-link" routerLink="/catalogue" data-magnetic data-enter
+        >Explorer la collection <span>↗</span></a
+      >
+    </div>
+    <div class="hero-visual">
+      <div class="hero-primary">
+        <div class="hero-parallax">
+          <div class="hero-primary-media">
+            <img
+              [src]="scene().image"
+              [alt]="scene().alt"
+              width="1400"
+              height="2100"
+              fetchpriority="high"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="hero-secondary" aria-hidden="true">
+        <img src="/images/atelier.jpg" alt="" width="900" height="1186" />
+      </div>
+      <a
+        class="studio-entry"
+        href="#studio"
+        (click)="enterStudio($event)"
+        data-magnetic
+        aria-label="Entrer dans le studio"
+        ><span>Composer mon aura</span><span class="studio-entry-arrow">↗</span></a
+      >
+    </div>
+  </div>
+  <div class="hero-bottom">
+    <a href="#selection" class="scroll-invitation"
+      >Les petits détails font les grands effets <span>↓</span></a
+    >
+    <div class="scene-controls" role="group" aria-label="Changer le regard sur la collection">
+      @for (item of scenes; track item.name; let i = $index) {
+        <button
+          type="button"
+          (click)="selectScene(i)"
+          [attr.aria-pressed]="selectedScene() === i"
+          [attr.aria-label]="item.name"
+        >
+          {{ item.name }}
+        </button>
+      }
+    </div>
+  </div>
+</section>
+<section id="selection" class="selection-section container" aria-labelledby="selection-title">
+  <div class="editorial-heading" data-reveal>
+    <span class="section-index">À porter, à aimer.</span>
+    <h2 id="selection-title">Vos prochains<br /><em>coups de cœur.</em></h2>
+    <a class="text-arrow" routerLink="/catalogue">Tout découvrir <span>↗</span></a>
+  </div>
+  @if (error()) {
+    <div class="error" role="alert">
+      {{ error() }} <button class="link" (click)="load()">Réessayer</button>
+    </div>
+  } @else if (loading()) {
+    <div class="loading" role="status">La collection se dévoile…</div>
+  } @else {
+    <div class="signature-grid">
+      @for (product of featured(); track product.id; let i = $index) {
+        <div class="signature-item" data-reveal>
+          <app-product-card [product]="product" [badge]="i === 0 ? 'Le coup de cœur' : ''" />
+        </div>
+      }
+    </div>
+  }
+</section>
+<section id="studio" tabindex="-1" aria-label="Le studio d’aura">
+  <app-aura-studio [products]="products()" />
+</section>
+<section class="collection-index container" aria-labelledby="collections-title">
+  <div class="collection-intro" data-reveal>
+    <span class="section-index">Une envie, une collection.</span>
+    <h2 id="collections-title">Suivez<br /><em>l’envie.</em></h2>
+    <p>Une ligne, une courbe, un coup de cœur.<br />Le reste vous appartient.</p>
+  </div>
+  <div class="collection-list">
+    @for (collection of collections; track collection.slug) {
+      <a
+        class="collection-row"
+        routerLink="/catalogue"
+        [queryParams]="{ category: collection.slug }"
+        data-reveal
+        ><span class="collection-name"
+          >{{ collection.name }}<small>{{ collection.detail }}</small></span
+        ><img
+          class="collection-preview"
+          [src]="collection.image"
+          alt=""
+          width="200"
+          height="220"
+          loading="lazy"
+        /><span class="collection-arrow">↗</span></a
+      >
+    }
+  </div>
+</section>
+<section class="manifesto" aria-labelledby="manifesto-title">
+  <div class="manifesto-image">
+    <img
+      src="/images/atelier.jpg"
+      alt="Un collier doré au creux de la main"
+      width="900"
+      height="1186"
+      loading="lazy"
+    />
+  </div>
+  <div class="manifesto-copy" data-reveal>
+    <span class="section-index">L’esprit AuraFarm</span>
+    <h2 id="manifesto-title">Un bijou,<br /><em>un peu de vous.</em></h2>
+    <p>
+      Les bijoux qu’on garde sont ceux qu’on s’approprie. Une matière qui capte la lumière. Une
+      forme qui vous parle. Une pièce qui devient la vôtre.
+    </p>
+    <a class="text-arrow" routerLink="/informations">Rencontrer AuraFarm <span>↗</span></a>
+  </div>
+</section>

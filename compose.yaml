@@ -1,0 +1,105 @@
+name: aura-jewelry
+
+x-api-environment: &api-environment
+  NODE_ENV: ${NODE_ENV:-development}
+  API_PORT: 3000
+  DATABASE_URL: postgresql://${POSTGRES_USER:-aura}:${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env}@db:5432/${POSTGRES_DB:-aura}?schema=public
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Définir JWT_ACCESS_SECRET dans .env}
+  WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+  PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  SHIPPING_FEE_CENTS: ${SHIPPING_FEE_CENTS:-590}
+  FREE_SHIPPING_THRESHOLD_CENTS: ${FREE_SHIPPING_THRESHOLD_CENTS:-15000}
+  MAX_LINE_QUANTITY: ${MAX_LINE_QUANTITY:-10}
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aura}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:-aura}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    environment: *api-environment
+    command: ["npm", "run", "db:migrate"]
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [internal]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    environment: *api-environment
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks: [internal, outbound]
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/frontend.Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      API_BASE_URL: http://api:3000/api/v1
+      NG_ALLOWED_HOSTS: ${NG_ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks: [internal]
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+    networks: [internal, outbound]
+    restart: unless-stopped
+
+networks:
+  internal:
+    internal: true
+  outbound:
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

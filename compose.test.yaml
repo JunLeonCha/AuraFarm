@@ -1,0 +1,38 @@
+# Recette isolée : PostgreSQL temporaire en mémoire, sans accès aux données de la boutique.
+# docker compose -p aurafarm-tests -f compose.yaml -f compose.test.yaml run --build --rm integration
+# docker compose -p aurafarm-tests -f compose.yaml -f compose.test.yaml --profile test down
+services:
+  test-db:
+    image: postgres:18-alpine
+    profiles: [test]
+    environment:
+      POSTGRES_USER: aura_test
+      POSTGRES_PASSWORD: aura_test_only
+      POSTGRES_DB: aura_test
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aura_test -d aura_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    networks: [internal]
+
+  integration:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+      target: build
+    profiles: [test]
+    environment:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://aura_test:aura_test_only@test-db:5432/aura_test?schema=public
+      JWT_ACCESS_SECRET: aura-integration-test-only-secret-at-least-32-characters
+      WEB_ORIGIN: http://localhost:4200
+      PUBLIC_APP_URL: http://localhost:4200
+      STRIPE_SECRET_KEY: ""
+      STRIPE_WEBHOOK_SECRET: ""
+    command: ["sh", "-c", "npm run db:migrate && npm run test:integration"]
+    depends_on:
+      test-db: { condition: service_healthy }
+    networks: [internal]
